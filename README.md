@@ -6,9 +6,10 @@ A Linux image builder that creates a bootable system operating entirely from an 
 
 Webgate builds a Linux environment that:
 - Boots directly into a ramdisk-based system
+- Runs the Zeroland compositor for display management
 - Provides essential components required to run Chromium reliably
 - Uses DRM (Direct Rendering Manager) and GBM (Generic Buffer Management) for hardware-accelerated graphics
-- Reduces dependencies between the Linux kernel and Chromium browser while maintaining functionality
+- Supports prebuilt Chromium binaries to skip the long build process
 - Creates bootable UEFI images for bare-metal deployment
 
 ## Architecture
@@ -17,6 +18,8 @@ The system consists of several core components:
 
 ### Core Modules
 - **Linux Kernel** - Custom configured kernel with DRM/GBM support
+- **Zeroland** - Compositor and window manager for DRM/GBM displays
+- **Chromium** - Prebuilt content shell browser (supports custom zeroland platform patch)
 - **libdrm** - Direct Rendering Manager userspace library
 - **Mesa** - 3D graphics library with hardware-specific Gallium drivers
 - **libglvnd** - OpenGL Vendor-Neutral Dispatch library
