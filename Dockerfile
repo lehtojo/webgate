@@ -1,5 +1,5 @@
 # Debian slim builds: Compromise between small and reliable
-FROM debian:trixie-20250630-slim
+FROM debian:forky-20260223-slim
 
 # Install build dependencies
 # TODO: Verify dependencies (kmod might not be needed)
@@ -51,7 +51,7 @@ RUN apt-get update && \
     libinput-dev \
     libjpeg-dev \
     libkrb5-dev \
-    libllvmspirvlib-19-dev \
+    libllvmspirvlib-21-dev \
     libnspr4 \
     libnspr4-dev \
     libnss3 \
@@ -59,7 +59,7 @@ RUN apt-get update && \
     libpam0g-dev \
     libpci-dev \
     libpciaccess-dev \
-    libpolly-19-dev \
+    libpolly-21-dev \
     libsctp-dev \
     libsqlite3-dev \
     libssl-dev \
@@ -70,8 +70,8 @@ RUN apt-get update && \
     libvulkan-dev \
     libxkbcommon-dev \
     libxshmfence-dev \
-    llvm-19-dev \
-    llvm-spirv-19 \
+    llvm-21-dev \
+    llvm-spirv-21 \
     lsb-release \
     mesa-common-dev \
     meson \
@@ -86,6 +86,8 @@ RUN apt-get update && \
     rpm \
     rsync \
     ruby \
+    spirv-headers \
+    spirv-tools-dev \
     sqlite3 \
     sudo \
     systemd-ukify \
