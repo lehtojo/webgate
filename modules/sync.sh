@@ -1,19 +1,23 @@
 #!/bin/sh
 set -eu
 
-usage() {
-  echo "Usage: $0 <data-directory>"
+error() {
+  echo "ERROR: $1" >&2
 }
 
-if [ "$#" -ne 1 ]; then
-  usage
+panic() {
+  error "$1"
   exit 1
-fi
+}
 
-if ! command -v jq >/dev/null 2>&1; then
-  echo "ERROR: jq is required but not installed."
+usage() {
+  echo "Usage: $0 <data-directory>"
   exit 1
-fi
+}
+
+[ "$#" -eq 1 ] || usage
+
+command -v jq >/dev/null 2>&1 || panic 'jq is required but not installed'
 
 module_directory="$(dirname "$0")"
 data_directory="$1"
@@ -22,10 +26,9 @@ data_directory="$1"
 
 echo "Syncing modules to ${data_directory}..."
 
-if [ ! -d "${data_directory}" ]; then
-  echo "ERROR: Data directory ${data_directory} does not exist"
-  exit 1
-fi
+[ -d "${data_directory}" ] || panic "Data directory ${data_directory} does not exist"
+
+status=0
 
 for module_path in "${module_directory}"/*/; do
   [ -d "${module_path}" ] || continue
@@ -44,37 +47,48 @@ for module_path in "${module_directory}"/*/; do
     cp -r "${module_path}/." "${target_directory}"
     continue
   fi
-  
+
   remote_url=$(jq -r '.remote_url // empty' "${config_file}")
   commit_hash=$(jq -r '.commit_hash // empty' "${config_file}")
-  
+
   if [ -z "${remote_url}" ]; then
-    echo "Error: Remote URL is not set"
-    exit 1
+    error 'Remote URL is not set'
+    status=1
+    continue
   fi
-  
+
   if [ -z "${commit_hash}" ]; then
-    echo "ERROR: Commit hash is not set"
-    exit 1
+    error 'Commit hash is not set'
+    status=1
+    continue
   fi
-  
+
   target_directory="${data_directory}/${module_name}"
-  
+
   if [ ! -d "${target_directory}/.git" ]; then
     if ! git clone "${remote_url}" "${target_directory}"; then
-      echo "ERROR: Failed to clone ${module_name} from ${remote_url}"
-      exit 1
+      error "Failed to clone ${module_name} from ${remote_url}"
+      status=1
+      continue
     fi
   fi
-  
+
   echo "Fetching updates and checking out commit ${commit_hash}..."
-  cd "${target_directory}" || exit 1
+  cd "${target_directory}" || {
+    error 'Failed to enter module directory'
+    status=1
+    continue
+  }
   if (git fetch --quiet && git checkout --quiet "${commit_hash}"); then
     echo "Successfully checked out commit ${commit_hash} for ${module_name}"
   else
-    echo "ERROR: Failed to checkout commit ${commit_hash} for ${module_name}"
-    exit 1
+    error "Failed to checkout commit ${commit_hash} for ${module_name}"
+    status=1
   fi
 done
 
-echo "All modules synced successfully."
+if [ $status = 0 ]; then
+  echo 'All modules synced successfully.'
+else
+  echo 'Failed to sync all modules.'
+fi
