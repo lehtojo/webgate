@@ -23,6 +23,8 @@ mkdir -p "${PROJECT_DIRECTORY}/out"
 
 docker run --rm --privileged \
   --name "$CONTAINER_NAME" \
+  ${MODULES:+-e "MODULES=${MODULES}"} \
+  ${SKIP_MODULES:+-e "SKIP_MODULES=${SKIP_MODULES}"} \
   -v "${PROJECT_DIRECTORY}/data:/workspace/data" \
   -v "${PROJECT_DIRECTORY}/extra:/workspace/extra" \
   -v "${PROJECT_DIRECTORY}/modules:/workspace/modules" \

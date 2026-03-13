@@ -12,6 +12,8 @@ fi
 
 data_directory="$1"
 
+. "$(dirname "$0")/filter.sh"
+
 echo "Setting up modules in ${data_directory}..."
 
 if [ ! -d "${data_directory}" ]; then
@@ -21,12 +23,14 @@ fi
 
 for module_path in "${data_directory}"/*/; do
   [ -d "${module_path}" ] || continue
-  
+
   module_name="$(basename "${module_path}")"
+  should_process_module "${module_name}" || continue
+
   echo "Setting up module: ${module_name}"
-  
+
   setup_script="${module_path}setup.sh"
-  
+
   if [ -f "${setup_script}" ]; then
     echo "Running setup for ${module_name}..."
     cd "${module_path}" || exit 1

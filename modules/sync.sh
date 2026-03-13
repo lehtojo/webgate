@@ -18,6 +18,8 @@ fi
 module_directory="$(dirname "$0")"
 data_directory="$1"
 
+. "${module_directory}/filter.sh"
+
 echo "Syncing modules to ${data_directory}..."
 
 if [ ! -d "${data_directory}" ]; then
@@ -27,12 +29,14 @@ fi
 
 for module_path in "${module_directory}"/*/; do
   [ -d "${module_path}" ] || continue
-  
+
   module_name="$(basename "${module_path}")"
+  should_process_module "${module_name}" || continue
+
   config_file="${module_path}config.json"
 
   echo "Processing module: ${module_name}"
-  
+
   if [ ! -f "${config_file}" ]; then
     # If the module directory does not contain a config file, copy the module directory to the data directory
     echo "INFO: No config file found for module ${module_name}"

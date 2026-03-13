@@ -12,6 +12,8 @@ fi
 
 data_directory="$1"
 
+. "$(dirname "$0")/filter.sh"
+
 echo "Building modules in ${data_directory}..."
 
 if [ ! -d "${data_directory}" ]; then
@@ -21,12 +23,14 @@ fi
 
 for module_path in "${data_directory}"/*/; do
   [ -d "${module_path}" ] || continue
-  
+
   module_name="$(basename "${module_path}")"
+  should_process_module "${module_name}" || continue
+
   echo "Building module: ${module_name}"
-  
+
   build_script="${module_path}build.sh"
-  
+
   if [ -f "${build_script}" ]; then
     echo "Running build for ${module_name}..."
     cd "${module_path}" || exit 1

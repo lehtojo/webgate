@@ -13,6 +13,8 @@ fi
 data_directory="$1"
 output_directory="$2"
 
+. "$(dirname "$0")/filter.sh"
+
 echo "Postinstalling modules from ${data_directory}..."
 
 if [ ! -d "${data_directory}" ]; then
@@ -29,12 +31,14 @@ fi
 
 for module_path in "${data_directory}"/*/; do
   [ -d "${module_path}" ] || continue
-  
+
   module_name="$(basename "${module_path}")"
+  should_process_module "${module_name}" || continue
+
   echo "Postinstalling module: ${module_name}"
-  
+
   install_script="${module_path}postinstall.sh"
-  
+
   if [ -f "${install_script}" ]; then
     echo "Running postinstall for ${module_name}..."
     cd "$module_path" || exit 1
